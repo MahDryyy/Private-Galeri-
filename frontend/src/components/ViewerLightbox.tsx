@@ -58,6 +58,11 @@ function ViewerLightbox({ open, item, onClose, onNext, onPrev }: ViewerProps) {
     return () => stopSlideshow();
   }, [item, slideshow, loadMeta]);
 
+  useEffect(() => {
+    setZoom(1);
+    setPosition({ x: 0, y: 0 });
+  }, [item]);
+
   const startSlideshow = useCallback(() => {
     if (timerRef.current !== null) return;
     timerRef.current = window.setInterval(() => {
