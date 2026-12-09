@@ -36,6 +36,7 @@ import {
 import { SiInstagram, SiTiktok } from "react-icons/si";
 import { fileUrl, formatBytes, formatDate, galleryApi, thumbUrl, type TreeNode } from "@/lib/api";
 import type { BrowseResult, GalleryItem } from "@/lib/types";
+import ViewerLightbox from "@/components/ViewerLightbox";
 
 type Toast = { id: number; text: string; kind: "ok" | "err" };
 type UploadJob = { name: string; progress: number; status: "up" | "done" | "err"; error?: string };
@@ -83,7 +84,6 @@ export default function GalleryApp() {
   const [socialDestination, setSocialDestination] = useState("/");
   const [socialDownloading, setSocialDownloading] = useState(false);
   const [deleteMsg, setDeleteMsg] = useState("");
-  const [meta, setMeta] = useState<GalleryItem | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const dropRef = useRef<HTMLDivElement>(null);
   const toastId = useRef(1);
@@ -448,15 +448,22 @@ export default function GalleryApp() {
       return;
     }
     setViewer(item);
-    galleryApi.metadata(item.path).then(setMeta).catch(() => setMeta(item));
   }
 
-  function navViewer(dir: -1 | 1) {
+  function handleNextLightbox() {
     if (!viewer) return;
     const list = mediaItems.filter((i) => i.type === "image" || i.type === "video");
     const idx = list.findIndex((i) => i.path === viewer.path);
-    const next = list[idx + dir];
+    const next = list[idx + 1];
     if (next) openViewer(next);
+  }
+
+  function handlePrevLightbox() {
+    if (!viewer) return;
+    const list = mediaItems.filter((i) => i.type === "image" || i.type === "video");
+    const idx = list.findIndex((i) => i.path === viewer.path);
+    const prev = list[idx - 1];
+    if (prev) openViewer(prev);
   }
 
   function startItemDrag(e: DragEvent<HTMLElement>, itemPath: string) {
@@ -488,8 +495,8 @@ export default function GalleryApp() {
         setDialog(null);
         setSidebar(false);
       }
-      if (viewer && e.key === "ArrowRight") navViewer(1);
-      if (viewer && e.key === "ArrowLeft") navViewer(-1);
+      if (viewer && e.key === "ArrowRight") handleNextLightbox();
+      if (viewer && e.key === "ArrowLeft") handlePrevLightbox();
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a" && !dialog) {
         e.preventDefault();
         selectAll();
@@ -843,42 +850,25 @@ export default function GalleryApp() {
       </div>
 
       {viewer ? (
-        <div className="fixed inset-0 z-50 flex flex-col bg-black/95">
-          <div className="flex items-center justify-between px-4 py-3 text-sm">
-            <div>
-              <p className="font-medium">{viewer.name}</p>
-              <p className="text-zinc-400">
-                {formatBytes(meta?.size || viewer.size)} · {formatDate(meta?.exifDate || viewer.modifiedAt)}
-                {meta?.width ? ` · ${meta.width}×${meta.height}` : ""}
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <a className="rounded bg-white/10 px-3 py-1" href={fileUrl(viewer.path, true)}>
-                Download
-              </a>
-              <button className="rounded bg-white/10 px-3 py-1" onClick={() => document.documentElement.requestFullscreen().catch(() => undefined)}>
-                Fullscreen
-              </button>
-              <button className="rounded bg-white/10 px-3 py-1" onClick={() => setViewer(null)}>
-                Close
-              </button>
-            </div>
-          </div>
-          <div className="relative flex flex-1 items-center justify-center overflow-hidden">
-            <button className="absolute left-3 rounded-full bg-white/10 px-3 py-2" onClick={() => navViewer(-1)}>
-              ‹
-            </button>
-            {viewer.type === "video" ? (
-              <video src={fileUrl(viewer.path)} controls autoPlay className="max-h-full max-w-full" />
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <ZoomImage src={fileUrl(viewer.path)} alt={viewer.name} />
-            )}
-            <button className="absolute right-3 rounded-full bg-white/10 px-3 py-2" onClick={() => navViewer(1)}>
-              ›
-            </button>
-          </div>
-        </div>
+        <ViewerLightbox
+          open
+          item={viewer}
+          onClose={() => setViewer(null)}
+          onNext={() => {
+            if (!viewer) return;
+            const list = mediaItems.filter((i) => i.type === "image" || i.type === "video");
+            const idx = list.findIndex((i) => i.path === viewer.path);
+            const next = list[idx + 1];
+            if (next) openViewer(next);
+          }}
+          onPrev={() => {
+            if (!viewer) return;
+            const list = mediaItems.filter((i) => i.type === "image" || i.type === "video");
+            const idx = list.findIndex((i) => i.path === viewer.path);
+            const prev = list[idx - 1];
+            if (prev) openViewer(prev);
+          }}
+        />
       ) : null}
 
       {dialog ? (
@@ -1041,23 +1031,5 @@ function TreePick({ node, selected, onPick }: { node: TreeNode; selected: string
         ))}
       </div>
     </div>
-  );
-}
-
-function ZoomImage({ src, alt }: { src: string; alt: string }) {
-  const [zoom, setZoom] = useState(1);
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt={alt}
-      onWheel={(e) => {
-        e.preventDefault();
-        setZoom((z) => Math.min(5, Math.max(1, z + (e.deltaY > 0 ? -0.15 : 0.15))));
-      }}
-      onDoubleClick={() => setZoom((z) => (z === 1 ? 2 : 1))}
-      style={{ transform: `scale(${zoom})` }}
-      className="max-h-full max-w-full object-contain transition-transform"
-    />
   );
 }

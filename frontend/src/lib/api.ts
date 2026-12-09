@@ -58,6 +58,7 @@ export const galleryApi = {
 };
 
 export type TreeNode = { name: string; path: string; children?: TreeNode[] };
+export type { GalleryItem } from "./types";
 
 export function fileUrl(path: string, download = false) {
   return `/api/gallery/file?path=${encodeURIComponent(path)}${download ? "&download=1" : ""}`;
