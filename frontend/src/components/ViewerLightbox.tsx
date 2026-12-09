@@ -47,9 +47,6 @@ function ViewerLightbox({ open, item, onClose, onNext, onPrev }: ViewerProps) {
   const imageRef = useRef<HTMLImageElement>(null);
   const timerRef = useRef<number | null>(null);
 
-  const mediaList = useMemo(() => [], []);
-  const currentIndex = useMemo(() => -1, []);
-
   const loadMeta = useCallback(() => {
     if (!item || item.type === "folder") return;
     galleryApi.metadata(item.path).then(setMeta).catch(() => setMeta(item));
@@ -242,14 +239,12 @@ function ViewerLightbox({ open, item, onClose, onNext, onPrev }: ViewerProps) {
         <button
           className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/10 px-3 py-2 hover:bg-white/20 z-20 disabled:opacity-30 disabled:pointer-events-none"
           onClick={handlePrev}
-          disabled={currentIndex <= 0 && mediaList.length === 0}
         >
           <ChevronLeft size={24} />
         </button>
         <button
           className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/10 px-3 py-2 hover:bg-white/20 z-20 disabled:opacity-30 disabled:pointer-events-none"
           onClick={handleNext}
-          disabled={currentIndex >= mediaList.length - 1 && mediaList.length === 0}
         >
           <ChevronRight size={24} />
         </button>
