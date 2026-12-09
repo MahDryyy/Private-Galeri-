@@ -98,13 +98,13 @@ function ViewerLightbox({ open, item, onClose, onNext, onPrev }: ViewerProps) {
     (e: React.WheelEvent) => {
       e.preventDefault();
       const delta = e.deltaY > 0 ? -0.1 : 0.1;
-      setZoom((z) => Math.min(5, Math.max(1, z + delta)));
+      setZoom((z) => Math.min(3, Math.max(1, z + delta)));
     },
     [],
   );
 
   const onDoubleClick = useCallback(() => {
-    setZoom((z) => (z === 1 ? 2 : 1));
+    setZoom((z) => (z < 3 ? z + 1 : 1));
   }, []);
 
   const onMouseDown = useCallback(
@@ -176,8 +176,24 @@ function ViewerLightbox({ open, item, onClose, onNext, onPrev }: ViewerProps) {
   const isImage = item.type === "image";
   const showControls = isImage || isVideo;
 
+  const clampX = useCallback((v: number) => {
+    if (zoom <= 1) return 0;
+    const container = containerRef.current;
+    if (!container) return v;
+    const max = ((container.clientWidth * zoom - container.clientWidth) / 2) * 0.9;
+    return Math.max(-max, Math.min(max, v));
+  }, [zoom]);
+
+  const clampY = useCallback((v: number) => {
+    if (zoom <= 1) return 0;
+    const container = containerRef.current;
+    if (!container) return v;
+    const max = ((container.clientHeight * zoom - container.clientHeight) / 2) * 0.9;
+    return Math.max(-max, Math.min(max, v));
+  }, [zoom]);
+
   const style = {
-    transform: `translate(${position.x}px, ${position.y}px) scale(${zoom})`,
+    transform: `translate(${clampX(position.x)}px, ${clampY(position.y)}px) scale(${zoom})`,
     transformOrigin: "center center",
   } as React.CSSProperties;
 
