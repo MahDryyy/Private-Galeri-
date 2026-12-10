@@ -186,6 +186,11 @@ export default function GalleryApp() {
     return data?.items ?? [];
   }, [data, searchHits]);
 
+  const currentFolderName = data?.path.split("/").filter(Boolean).pop();
+  const pageTitle = searchHits
+    ? "Hasil pencarian"
+    : currentFolderName || (filter === "video" ? "Video" : filter === "folders" ? "Folder" : "Semua media");
+
   const folders = useMemo(() => {
     if (searchHits) return searchHits.filter((i) => i.type === "folder");
     if (filter === "image" || filter === "video") return [];
@@ -522,26 +527,26 @@ export default function GalleryApp() {
       >
         <div className="flex items-center justify-between gap-3 px-1">
           <div className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-lime-300 text-lg font-semibold text-ink-950 shadow-lg shadow-lime-950/20">G</div>
+            <div className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 bg-white/[0.04] text-xs font-semibold tracking-wide text-zinc-200">PG</div>
             <div>
-              <p className="text-[10px] uppercase tracking-[0.22em] text-lime-200/70">Gallery</p>
-              <h1 className="text-sm font-semibold tracking-wide">Personal Library</h1>
+              <p className="text-xs text-zinc-500">Galeri</p>
+              <h1 className="text-sm font-medium text-zinc-100">Pribadi</h1>
             </div>
           </div>
           <button className="md:hidden" onClick={() => setSidebar(false)} aria-label="Tutup menu">
             <X size={18} />
           </button>
         </div>
-        <p className="mb-2 mt-9 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">Library</p>
+        <p className="mb-2 mt-9 px-3 text-xs font-medium text-zinc-500">Koleksi</p>
         <nav className="space-y-1 text-sm">
           <SideBtn active={filter === "all"} onClick={() => { setFilter("all"); setPath("/"); setSearchHits(null); }}>
-            <HardDrive size={16} /> All Photos
+            <HardDrive size={16} /> Semua media
           </SideBtn>
           <SideBtn active={filter === "video"} onClick={() => { setFilter("video"); setSearchHits(null); }}>
-            <Video size={16} /> Videos
+            <Video size={16} /> Video
           </SideBtn>
           <SideBtn active={filter === "folders"} onClick={() => { setFilter("folders"); setSearchHits(null); }}>
-            <ImageIcon size={16} /> Folders
+            <ImageIcon size={16} /> Folder
           </SideBtn>
         </nav>
         <section className="mt-7 border-t border-white/[0.06] pt-4">
@@ -552,7 +557,7 @@ export default function GalleryApp() {
               onClick={() => setLinksOpen((open) => !open)}
               className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-2 text-left text-sm font-medium text-zinc-300 transition hover:bg-white/[0.04] hover:text-white"
             >
-              <Link2 size={15} className="shrink-0 text-lime-200" />
+              <Link2 size={15} className="shrink-0 text-zinc-400" />
               <span className="flex-1 truncate">Tautan tersimpan</span>
               <span className="text-[10px] text-zinc-600">{savedLinks.length}</span>
               <ChevronDown size={15} className={`text-zinc-500 transition-transform ${linksOpen ? "rotate-180" : ""}`} />
@@ -562,7 +567,7 @@ export default function GalleryApp() {
               title="Tambah tautan"
               aria-label="Tambah tautan"
               onClick={() => { setLinkFormOpen((open) => !open); setLinksOpen(true); }}
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-zinc-400 transition hover:bg-lime-200/10 hover:text-lime-200"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100"
             >
               <Plus size={16} />
             </button>
@@ -571,11 +576,11 @@ export default function GalleryApp() {
             <div className="mt-1 space-y-1 pl-1">
               {savedLinks.map((link) => (
                 <div key={link.id} className="group flex min-w-0 items-center gap-1 rounded-lg px-2 py-1 hover:bg-white/[0.04]">
-                  <a href={link.url} target="_blank" rel="noopener noreferrer" title={link.url} className="flex min-w-0 flex-1 items-center gap-2 py-1 text-xs text-zinc-400 hover:text-lime-100">
-                    <ExternalLink size={13} className="shrink-0 text-zinc-600 group-hover:text-lime-200" />
+                  <a href={link.url} target="_blank" rel="noopener noreferrer" title={link.url} className="flex min-w-0 flex-1 items-center gap-2 py-1 text-xs text-zinc-400 hover:text-zinc-100">
+                    <ExternalLink size={13} className="shrink-0 text-zinc-600 group-hover:text-zinc-300" />
                     <span className="truncate">{link.title}</span>
                   </a>
-                  <button type="button" title={`Download ${link.title} ke galeri`} aria-label={`Download ${link.title} ke galeri`} onClick={() => void openSocialDownload(link.url)} className="grid h-7 w-7 shrink-0 place-items-center rounded text-zinc-600 transition hover:bg-lime-200/10 hover:text-lime-200">
+                  <button type="button" title={`Unduh ${link.title} ke galeri`} aria-label={`Unduh ${link.title} ke galeri`} onClick={() => void openSocialDownload(link.url)} className="grid h-7 w-7 shrink-0 place-items-center rounded text-zinc-600 transition hover:bg-white/5 hover:text-zinc-200">
                     <Download size={13} />
                   </button>
                   <button type="button" title={`Hapus ${link.title}`} aria-label={`Hapus ${link.title}`} onClick={() => removeSavedLink(link.id)} className="grid h-7 w-7 shrink-0 place-items-center rounded text-zinc-600 opacity-0 transition hover:bg-red-400/10 hover:text-red-200 focus:opacity-100 group-hover:opacity-100">
@@ -586,11 +591,11 @@ export default function GalleryApp() {
               {savedLinks.length === 0 && !linkFormOpen ? <p className="px-3 py-2 text-xs text-zinc-600">Belum ada tautan</p> : null}
               {linkFormOpen ? (
                 <form onSubmit={addSavedLink} className="mt-2 space-y-2 rounded-xl border border-white/[0.08] bg-black/15 p-3">
-                  <input value={linkTitle} onChange={(e) => setLinkTitle(e.target.value)} placeholder="Nama tautan" className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-2 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-lime-300/50 focus:outline-none" />
-                  <input type="url" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="https://contoh.com" required className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-2 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-lime-300/50 focus:outline-none" />
+                  <input value={linkTitle} onChange={(e) => setLinkTitle(e.target.value)} placeholder="Nama tautan" className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-2 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-white/30 focus:outline-none" />
+                  <input type="url" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="https://contoh.com" required className="w-full rounded-lg border border-white/10 bg-black/20 px-2.5 py-2 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-white/30 focus:outline-none" />
                   <div className="flex justify-end gap-2 pt-1">
                     <button type="button" onClick={() => setLinkFormOpen(false)} className="rounded-md px-2 py-1.5 text-xs text-zinc-500 hover:text-zinc-200">Batal</button>
-                    <button type="submit" className="rounded-md bg-lime-300 px-2.5 py-1.5 text-xs font-semibold text-ink-950 hover:bg-lime-200">Simpan</button>
+                    <button type="submit" className="gallery-action-primary rounded-md px-2.5 py-1.5 text-xs font-medium">Simpan</button>
                   </div>
                 </form>
               ) : null}
@@ -598,16 +603,16 @@ export default function GalleryApp() {
           ) : null}
         </section>
         <div className="mt-7 space-y-2 border-t border-white/[0.06] pt-5">
-          <button onClick={() => fileRef.current?.click()} className="gallery-action-primary flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold">
-            <ArrowUpFromLine size={16} /> Upload media
+          <button onClick={() => fileRef.current?.click()} className="gallery-action-primary flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium">
+            <ArrowUpFromLine size={16} /> Unggah media
           </button>
-          <button onClick={openFolderCreate} className="gallery-action-secondary flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm">
-            <FolderPlus size={16} /> New folder
+          <button onClick={openFolderCreate} className="gallery-action-secondary flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm">
+            <FolderPlus size={16} /> Folder baru
           </button>
         </div>
         <div className="mt-auto space-y-2 pt-7 text-sm">
           <button onClick={() => setDialog({ kind: "settings" })} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-zinc-400 transition hover:bg-white/5 hover:text-white">
-            <Settings size={16} /> Settings
+            <Settings size={16} /> Pengaturan
           </button>
           <button
             onClick={async () => {
@@ -616,7 +621,7 @@ export default function GalleryApp() {
             }}
             className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-zinc-400 transition hover:bg-white/5 hover:text-white"
           >
-            <LogOut size={16} /> Logout ({username})
+            <LogOut size={16} /> Keluar ({username})
           </button>
         </div>
       </aside>
@@ -632,7 +637,7 @@ export default function GalleryApp() {
             {crumbs.map((c, i) => (
               <span key={c.value + i} className="flex items-center gap-1">
                 {i > 0 ? <span>/</span> : null}
-                <button className={`truncate transition hover:text-lime-200 ${i === crumbs.length - 1 ? "max-w-40 font-medium text-zinc-100" : "max-w-24"}`} onClick={() => { setSearch(""); setSearchHits(null); setPath(c.value); }}>
+                <button className={`truncate transition hover:text-zinc-100 ${i === crumbs.length - 1 ? "max-w-40 font-medium text-zinc-100" : "max-w-24"}`} onClick={() => { setSearch(""); setSearchHits(null); setPath(c.value); }}>
                   {c.label}
                 </button>
               </span>
@@ -650,7 +655,7 @@ export default function GalleryApp() {
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value)}
-            className="gallery-control rounded-xl px-3 py-2 text-sm"
+            className="gallery-control rounded-lg px-3 py-2 text-sm"
           >
             {SORTS.map((s) => (
               <option key={s.id} value={s.id}>
@@ -658,34 +663,43 @@ export default function GalleryApp() {
               </option>
             ))}
           </select>
-          <button onClick={selectAll} className="gallery-action-secondary rounded-xl px-3 py-2 text-sm">
-            <CheckSquare size={14} className="inline mr-1" /> Select
+          <button onClick={selectAll} className="gallery-action-secondary rounded-lg px-3 py-2 text-sm">
+            <CheckSquare size={14} className="inline mr-1" /> Pilih semua
           </button>
-          <button onClick={() => void openSocialDownload()} className="gallery-action-secondary rounded-xl px-3 py-2 text-sm">
-            <Link2 size={14} className="mr-1 inline" /> Dari link
+          <button onClick={() => void openSocialDownload()} className="gallery-action-secondary rounded-lg px-3 py-2 text-sm">
+            <Link2 size={14} className="mr-1 inline" /> Unduh dari tautan
           </button>
-          <button onClick={() => fileRef.current?.click()} className="gallery-action-primary rounded-xl px-3 py-2 text-sm font-semibold sm:hidden">
-            <ArrowUpFromLine size={14} className="inline mr-1" /> Upload
+          <button onClick={() => fileRef.current?.click()} className="gallery-action-primary rounded-lg px-3 py-2 text-sm font-medium sm:hidden">
+            <ArrowUpFromLine size={14} className="inline mr-1" /> Unggah
           </button>
-          <button onClick={openFolderCreate} className="gallery-action-secondary hidden rounded-xl px-3 py-2 text-sm sm:inline-flex sm:items-center">
-            <FolderPlus size={14} className="inline mr-1" /> Folder
+          <button onClick={openFolderCreate} className="gallery-action-secondary hidden rounded-lg px-3 py-2 text-sm sm:inline-flex sm:items-center">
+            <FolderPlus size={14} className="inline mr-1" /> Folder baru
           </button>
         </header>
 
         {selected.size > 0 ? (
-          <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.08] bg-lime-300/[0.06] px-4 py-2.5 text-sm md:px-6">
-            <span className="mr-2 font-medium text-lime-100">{selected.size} dipilih</span>
-            <button className="gallery-action-secondary rounded-lg px-3 py-1.5" onClick={() => void downloadSelected()}>Download</button>
-            <button className="gallery-action-secondary rounded-lg px-3 py-1.5" onClick={() => void openMove()}>Move</button>
-            <button className="rounded-lg border border-red-400/20 bg-red-400/10 px-3 py-1.5 text-red-200 hover:bg-red-400/20" onClick={() => void openDelete()}>Delete</button>
+          <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.08] bg-white/[0.025] px-4 py-2.5 text-sm md:px-6">
+            <span className="mr-2 font-medium text-zinc-100">{selected.size} dipilih</span>
+            <button className="gallery-action-secondary rounded-lg px-3 py-1.5" onClick={() => void downloadSelected()}>Unduh</button>
+            <button className="gallery-action-secondary rounded-lg px-3 py-1.5" onClick={() => void openMove()}>Pindahkan</button>
+            <button className="rounded-lg border border-red-400/20 bg-red-400/10 px-3 py-1.5 text-red-200 hover:bg-red-400/20" onClick={() => void openDelete()}>Hapus</button>
             {selected.size === 1 ? (
-              <button className="gallery-action-secondary rounded-lg px-3 py-1.5" onClick={() => void openRename()}>Rename</button>
+              <button className="gallery-action-secondary rounded-lg px-3 py-1.5" onClick={() => void openRename()}>Ganti nama</button>
             ) : null}
-            <button className="ml-auto rounded-lg px-3 py-1.5 text-zinc-400 hover:bg-white/5 hover:text-white" onClick={() => setSelected(new Set())}>Cancel</button>
+            <button className="ml-auto rounded-lg px-3 py-1.5 text-zinc-400 hover:bg-white/5 hover:text-white" onClick={() => setSelected(new Set())}>Batal pilih</button>
           </div>
         ) : null}
 
         <div ref={dropRef} className="flex-1 overflow-auto p-4 md:px-6 md:py-6">
+          <div className="mb-7 flex items-end justify-between gap-4">
+            <div>
+              <p className="text-xs text-zinc-500">Koleksi pribadi</p>
+              <h2 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-100">{pageTitle}</h2>
+            </div>
+            <p className="pb-1 text-sm text-zinc-500">
+              {loading ? "Memuat..." : `${folders.length + mediaItems.length} item`}
+            </p>
+          </div>
           {loading && !data ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
               {Array.from({ length: 12 }).map((_, i) => (
@@ -703,7 +717,7 @@ export default function GalleryApp() {
 
           {folders.length > 0 ? (
             <section className="mb-6">
-              <h2 className="gallery-section-title mb-3 text-[11px] font-semibold uppercase">Folders <span className="ml-1 text-zinc-600">{folders.length}</span></h2>
+              <h2 className="gallery-section-title mb-3 text-sm font-medium">Folder <span className="ml-1 text-zinc-500">{folders.length}</span></h2>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
                 {folders.map((f) => (
                   <button
@@ -740,17 +754,17 @@ export default function GalleryApp() {
                       if (e.ctrlKey || e.metaKey) toggleSelect(f.path, true);
                       else openViewer(f);
                     }}
-                    className={`folder-card rounded-2xl border p-4 text-left ${
+                    className={`folder-card border p-4 text-left ${
                       dropTarget === f.path ? "is-drop-target" : selected.has(f.path) ? "is-selected" : ""
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <div className={`grid h-10 w-10 place-items-center rounded-xl ${dropTarget === f.path ? "bg-emerald-200/15 text-emerald-200" : "bg-lime-200/10 text-lime-200"}`}>
+                      <div className={`grid h-9 w-9 place-items-center rounded-lg border border-white/[0.07] ${dropTarget === f.path ? "bg-white/[0.08] text-zinc-200" : "bg-white/[0.035] text-zinc-400"}`}>
                         <Folder size={21} strokeWidth={1.8} />
                       </div>
                       <span className="text-[10px] font-medium tracking-wider text-zinc-600">FOLDER</span>
                     </div>
-                    <div className="mt-4 truncate font-medium text-zinc-100">{f.name}</div>
+                    <div className="mt-4 truncate text-sm font-medium text-zinc-100">{f.name}</div>
                     <div className="mt-1 text-xs text-zinc-500">{f.childCount ?? 0} item</div>
                   </button>
                 ))}
@@ -760,7 +774,7 @@ export default function GalleryApp() {
 
           {mediaItems.length > 0 && filter !== "folders" ? (
             <section>
-              <h2 className="gallery-section-title mb-3 text-[11px] font-semibold uppercase">Media <span className="ml-1 text-zinc-600">{mediaItems.length}</span></h2>
+              <h2 className="gallery-section-title mb-3 text-sm font-medium">Foto &amp; video <span className="ml-1 text-zinc-500">{mediaItems.length}</span></h2>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
                 {mediaItems.map((item) => (
                   <article
@@ -771,7 +785,7 @@ export default function GalleryApp() {
                       if (e.ctrlKey || e.metaKey) toggleSelect(item.path, true);
                       else openViewer(item);
                     }}
-                    className={`media-card group relative aspect-square overflow-hidden rounded-xl border ${
+                    className={`media-card group relative aspect-square overflow-hidden border ${
                       selected.has(item.path) ? "is-selected" : "border-transparent"
                     }`}
                   >
@@ -780,7 +794,7 @@ export default function GalleryApp() {
                         type="checkbox"
                         checked={selected.has(item.path)}
                         onChange={() => toggleSelect(item.path, true)}
-                        className="h-4 w-4 cursor-pointer accent-lime-300"
+                        className="h-4 w-4 cursor-pointer accent-[var(--gallery-accent)]"
                       />
                     </label>
                     {item.type === "image" || item.type === "video" ? (
@@ -873,7 +887,7 @@ export default function GalleryApp() {
 
       {dialog ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4">
-          <div className="gallery-dialog w-full max-w-md rounded-2xl border p-5">
+          <div className="gallery-dialog w-full max-w-md rounded-xl border p-5">
             {dialog.kind === "folder" ? (
               <>
                 <h3 className="text-lg font-medium">Folder baru</h3>
@@ -883,7 +897,7 @@ export default function GalleryApp() {
             ) : null}
             {dialog.kind === "rename" ? (
               <>
-                <h3 className="text-lg font-medium">Rename</h3>
+                <h3 className="text-lg font-medium">Ganti nama</h3>
                 <input className="mt-3 w-full rounded-lg border border-white/10 bg-ink-950 px-3 py-2" value={nameInput} onChange={(e) => setNameInput(e.target.value)} />
                 <DialogActions onCancel={() => setDialog(null)} onOk={submitRename} ok="Simpan" />
               </>
@@ -900,7 +914,7 @@ export default function GalleryApp() {
             {dialog.kind === "socialDownload" ? (
               <form onSubmit={(e) => void submitSocialDownload(e)}>
                 <div className="flex items-start gap-3">
-                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-lime-200/10 text-lime-200">
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-300">
                     <Link2 size={19} />
                   </div>
                   <div>
@@ -925,7 +939,7 @@ export default function GalleryApp() {
                     onChange={(e) => setSocialUrl(e.target.value)}
                     placeholder="https://www.tiktok.com/@.../video/..."
                     disabled={socialDownloading}
-                    className="mt-2 w-full rounded-lg border border-white/10 bg-ink-950 px-3 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-lime-300/50 focus:outline-none disabled:opacity-60"
+                    className="mt-2 w-full rounded-lg border border-white/10 bg-ink-950 px-3 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-white/30 focus:outline-none disabled:opacity-60"
                   />
                 </label>
                 <div className="mt-4">
@@ -936,7 +950,7 @@ export default function GalleryApp() {
                 </div>
                 <div className="mt-5 flex justify-end gap-2">
                   <button type="button" disabled={socialDownloading} onClick={() => setDialog(null)} className="rounded-lg px-3 py-2 text-sm text-zinc-400 hover:bg-white/5 disabled:opacity-50">Batal</button>
-                  <button type="submit" disabled={socialDownloading} className="flex items-center gap-2 rounded-lg bg-lime-300 px-3 py-2 text-sm font-medium text-ink-950 hover:bg-lime-200 disabled:cursor-wait disabled:opacity-60">
+                  <button type="submit" disabled={socialDownloading} className="gallery-action-primary flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium disabled:cursor-wait disabled:opacity-60">
                     {socialDownloading ? <LoaderCircle size={15} className="animate-spin" /> : <ArrowUpFromLine size={15} />}
                     {socialDownloading ? "Mengunduh..." : "Download"}
                   </button>
@@ -952,7 +966,7 @@ export default function GalleryApp() {
             ) : null}
             {dialog.kind === "settings" ? (
               <>
-                <h3 className="text-lg font-medium">Settings</h3>
+                <h3 className="text-lg font-medium">Pengaturan</h3>
                 <p className="mt-3 text-sm text-zinc-400">
                   Media dibaca langsung dari filesystem. Thumbnail di-cache terpisah. Password memakai Argon2id. WebAuthn/Passkey disiapkan untuk V2.
                 </p>
@@ -984,7 +998,7 @@ function SideBtn({ active, onClick, children }: { active: boolean; onClick: () =
   return (
     <button
       onClick={onClick}
-      className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left transition ${active ? "bg-lime-200/10 text-lime-100 ring-1 ring-lime-200/10" : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100"}`}
+      className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left transition ${active ? "bg-white/[0.07] text-zinc-100 ring-1 ring-white/[0.08]" : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100"}`}
     >
       {children}
     </button>
@@ -1008,7 +1022,7 @@ function DialogActions({
         Batal
       </button>
       {onOk ? (
-        <button onClick={onOk} className={`rounded-lg px-3 py-2 text-sm font-medium ${danger ? "bg-red-500 text-white hover:bg-red-400" : "bg-lime-300 text-ink-950 hover:bg-lime-200"}`}>
+        <button onClick={onOk} className={`rounded-lg px-3 py-2 text-sm font-medium ${danger ? "bg-red-500 text-white hover:bg-red-400" : "gallery-action-primary"}`}>
           {ok}
         </button>
       ) : null}

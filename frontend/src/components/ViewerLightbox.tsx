@@ -35,7 +35,7 @@ type ViewerProps = {
 };
 
 function ViewerLightbox({ open, item, onClose, onNext, onPrev }: ViewerProps) {
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(0.85);
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isPanning, setIsPanning] = useState(false);
   const [startPos, setStartPos] = useState({ x: 0, y: 0 });
@@ -59,7 +59,7 @@ function ViewerLightbox({ open, item, onClose, onNext, onPrev }: ViewerProps) {
   }, [item, slideshow, loadMeta]);
 
   useEffect(() => {
-    setZoom(1);
+    setZoom(0.85);
     setPosition({ x: 0, y: 0 });
   }, [item]);
 
@@ -87,14 +87,14 @@ function ViewerLightbox({ open, item, onClose, onNext, onPrev }: ViewerProps) {
 
   const handleNext = useCallback(() => {
     stopSlideshow();
-    setZoom(1);
+    setZoom(0.85);
     setPosition({ x: 0, y: 0 });
     onNext();
   }, [onNext, stopSlideshow]);
 
   const handlePrev = useCallback(() => {
     stopSlideshow();
-    setZoom(1);
+    setZoom(0.85);
     setPosition({ x: 0, y: 0 });
     onPrev();
   }, [onPrev, stopSlideshow]);
@@ -103,13 +103,18 @@ function ViewerLightbox({ open, item, onClose, onNext, onPrev }: ViewerProps) {
     (e: React.WheelEvent) => {
       e.preventDefault();
       const delta = e.deltaY > 0 ? -0.1 : 0.1;
-      setZoom((z) => Math.min(3, Math.max(1, z + delta)));
+      setZoom((z) => Math.min(3, Math.max(0.8, z + delta)));
     },
     [],
   );
 
   const onDoubleClick = useCallback(() => {
-    setZoom((z) => (z < 3 ? z + 1 : 1));
+    setZoom((z) => {
+      if (z < 1) return 1;
+      if (z < 2) return 2;
+      if (z < 3) return 3;
+      return 0.85;
+    });
   }, []);
 
   const onMouseDown = useCallback(
@@ -182,7 +187,7 @@ function ViewerLightbox({ open, item, onClose, onNext, onPrev }: ViewerProps) {
   const showControls = isImage || isVideo;
 
   const clampX = useCallback((v: number) => {
-    if (zoom <= 1) return 0;
+    if (zoom <= 0.85) return 0;
     const container = containerRef.current;
     if (!container) return v;
     const max = ((container.clientWidth * zoom - container.clientWidth) / 2) * 0.9;
@@ -190,7 +195,7 @@ function ViewerLightbox({ open, item, onClose, onNext, onPrev }: ViewerProps) {
   }, [zoom]);
 
   const clampY = useCallback((v: number) => {
-    if (zoom <= 1) return 0;
+    if (zoom <= 0.85) return 0;
     const container = containerRef.current;
     if (!container) return v;
     const max = ((container.clientHeight * zoom - container.clientHeight) / 2) * 0.9;
@@ -256,7 +261,7 @@ function ViewerLightbox({ open, item, onClose, onNext, onPrev }: ViewerProps) {
         </div>
       </div>
 
-      <div className="flex-1 flex items-center justify-center overflow-hidden relative">
+      <div className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden">
         <button
           className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/10 px-3 py-2 hover:bg-white/20 z-20 disabled:opacity-30 disabled:pointer-events-none"
           onClick={handlePrev}
@@ -275,11 +280,11 @@ function ViewerLightbox({ open, item, onClose, onNext, onPrev }: ViewerProps) {
             src={fileUrl(item.path)}
             controls
             autoPlay
-            className="max-h-full max-w-full rounded-lg"
+            className="max-h-[85%] max-w-[85%] rounded-lg object-contain"
           />
         ) : (
           <div
-            className="relative flex items-center justify-center max-h-full max-w-full"
+            className="relative flex h-full w-full min-h-0 min-w-0 items-center justify-center"
             onWheel={onWheel}
             onDoubleClick={onDoubleClick}
             onMouseDown={onMouseDown}

@@ -4,14 +4,14 @@
 
 :root {
   color-scheme: dark;
-  --gallery-bg: #0c100f;
-  --gallery-panel: #131917;
-  --gallery-panel-raised: #1a221f;
-  --gallery-line: rgba(222, 238, 224, 0.1);
-  --gallery-muted: #87958d;
-  --gallery-text: #edf3ee;
-  --gallery-accent: #b7ef68;
-  --gallery-accent-strong: #d0ff83;
+  --gallery-bg: #101211;
+  --gallery-panel: #151816;
+  --gallery-panel-raised: #1b1f1c;
+  --gallery-line: rgba(235, 239, 235, 0.09);
+  --gallery-muted: #929a93;
+  --gallery-text: #e8ebe8;
+  --gallery-accent: #a9b9ac;
+  --gallery-accent-strong: #bdcbbf;
 }
 
 html,
@@ -39,121 +39,112 @@ textarea {
 }
 
 body {
-  background-image: radial-gradient(rgba(184, 222, 178, 0.055) 0.7px, transparent 0.7px);
-  background-size: 18px 18px;
+  background: var(--gallery-bg);
 }
 
 .gallery-shell {
-  background: linear-gradient(135deg, rgba(27, 43, 35, 0.42), transparent 34%), var(--gallery-bg);
+  background: var(--gallery-bg);
 }
 
 .gallery-sidebar {
-  background: rgba(16, 22, 19, 0.96);
+  background: #131614;
   border-color: var(--gallery-line);
-  box-shadow: 18px 0 48px rgba(0, 0, 0, 0.14);
 }
 
 .gallery-header {
-  background: rgba(12, 16, 15, 0.82);
+  background: #101211;
   border-color: var(--gallery-line);
-  backdrop-filter: blur(16px);
 }
 
 .gallery-search input,
 .gallery-control {
   border: 1px solid var(--gallery-line);
-  background: #141b18;
+  background: #171a18;
   color: var(--gallery-text);
-  transition: border-color 150ms ease, background 150ms ease;
+  transition: border-color 150ms ease;
 }
 
 .gallery-search input:focus,
 .gallery-control:focus {
-  border-color: rgba(183, 239, 104, 0.7);
+  border-color: rgba(169, 185, 172, 0.65);
   outline: none;
 }
 
 .gallery-action-primary {
   background: var(--gallery-accent);
-  color: #172012;
-  transition: background 150ms ease, transform 150ms ease;
+  color: #171b18;
+  transition: background 150ms ease;
 }
 
 .gallery-action-primary:hover {
   background: var(--gallery-accent-strong);
-  transform: translateY(-1px);
 }
 
 .gallery-action-secondary {
   border: 1px solid var(--gallery-line);
-  background: rgba(255, 255, 255, 0.035);
-  color: #dce7de;
-  transition: border-color 150ms ease, background 150ms ease;
+  background: rgba(255, 255, 255, 0.025);
+  color: #d5dad6;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
 }
 
 .gallery-action-secondary:hover {
-  border-color: rgba(183, 239, 104, 0.38);
-  background: rgba(183, 239, 104, 0.08);
+  border-color: rgba(235, 239, 235, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f0f2f0;
 }
 
 .folder-card {
   border-color: var(--gallery-line);
-  background: linear-gradient(145deg, rgba(30, 41, 35, 0.94), rgba(19, 25, 22, 0.94));
-  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+  border-radius: 0.75rem;
+  background: var(--gallery-panel);
+  transition: border-color 160ms ease, background 160ms ease;
 }
 
 .folder-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(183, 239, 104, 0.48);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+  border-color: rgba(235, 239, 235, 0.2);
+  background: var(--gallery-panel-raised);
 }
 
 .folder-card.is-selected {
   border-color: var(--gallery-accent);
-  background: rgba(183, 239, 104, 0.1);
+  background: rgba(169, 185, 172, 0.08);
 }
 
 .folder-card.is-drop-target {
-  border-color: #9ee8cf;
-  background: rgba(82, 194, 155, 0.18);
-  box-shadow: 0 0 0 3px rgba(82, 194, 155, 0.2), 0 12px 30px rgba(0, 0, 0, 0.2);
-  transform: translateY(-2px) scale(1.015);
+  border-color: #9eb4a3;
+  background: rgba(158, 180, 163, 0.12);
 }
 
 .media-card {
   isolation: isolate;
-  background: #1b211e;
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  border-radius: 0.65rem;
+  background: var(--gallery-panel);
+  transition: border-color 160ms ease;
 }
 
 .media-card:hover {
-  z-index: 1;
-  transform: translateY(-2px);
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.32);
+  border-color: rgba(235, 239, 235, 0.24);
 }
 
 .media-card.is-selected {
   border-color: var(--gallery-accent);
-  box-shadow: 0 0 0 2px rgba(183, 239, 104, 0.38);
+  box-shadow: 0 0 0 1px var(--gallery-accent);
 }
 
 .media-card img {
-  transition: transform 260ms ease, filter 180ms ease;
-}
-
-.media-card:hover img {
-  transform: scale(1.035);
+  transition: filter 180ms ease;
 }
 
 .gallery-section-title {
   color: var(--gallery-muted);
-  letter-spacing: 0.12em;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .gallery-dialog {
   border-color: var(--gallery-line);
-  background: #141b18;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.48);
+  background: #171a18;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {
